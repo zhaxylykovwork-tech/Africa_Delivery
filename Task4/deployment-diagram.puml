@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+title Africa Delivery | Зоны размещения и восстановление
+left to right direction
+cloud "Публичная зона\nCDN, публичные изображения\nи агрегаты без ПД" as pub
+node "NG · Площадка A, Лагос" as na {
+  component "Ingress NG + 2 реплики ядра" as nia
+  database "Primary PG и ключи NG" as np
+}
+node "NG · Площадка B, изолированная" as nb {
+  component "Тёплый резерв NG" as nr
+  database "Standby PG + immutable backup" as ns
+}
+node "KE · Площадка A, Найроби" as ka {
+  component "Ingress KE + 2 реплики ядра" as kia
+  database "Primary PG и ключи KE" as kp
+}
+node "KE · Площадка B, изолированная" as kb {
+  component "Тёплый резерв KE" as kr
+  database "Standby PG + immutable backup" as ks
+}
+nia --> np : TLS, запись после fencing
+kia --> kp : TLS, запись после fencing
+np --> ns : WAL в пределах NG
+kp --> ks : WAL в пределах KE
+nr --> ns : запись после promote
+kr --> ks : запись после promote
+nia ..> pub : только проверенный агрегат
+kia ..> pub : только проверенный агрегат
+note bottom of pub
+Нет переключения персональных данных
+из одной страны в другую
+end note
+@enduml

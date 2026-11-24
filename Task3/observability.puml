@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+title Africa Delivery | Телеметрия в каждой стране
+left to right direction
+component "Android RUM\nБез персональных полей" as rum
+component "Синтетические пробы\nКаталог, checkout, сообщения" as probes
+component "API и воркеры\nRED и локальные события" as app
+component "PostgreSQL / очереди\nUSE, lag и возраст задач" as data
+component "Локальный OTel Collector\nРедакция, квоты, trace context" as otel
+database "Prometheus\nГистограммы, счётчики и SLI" as pr
+database "Loki / Jaeger\nЛокальные логи и трейсы" as lj
+component "Grafana + Alertmanager\nДашборды, burn rate, on-call" as alerts
+rum --> otel : агрегируемые признаки
+app --> otel : OTLP
+otel --> lj : логи и трейсы
+otel --> pr : очищенные метрики
+probes --> pr : успешность и задержка
+data --> pr : ресурс и насыщение
+pr --> alerts : запросы и правила
+lj --> alerts : ссылки для диагностики
+@enduml

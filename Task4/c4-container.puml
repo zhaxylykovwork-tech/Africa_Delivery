@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Container>
+skinparam defaultFontName Arial
+LAYOUT_TOP_DOWN()
+title Africa Delivery | Контейнеры и границы стран
+Person(buyer,"Покупатель","Локальный рынок")
+System_Ext(psp,"M-Pesa / Flutterwave","Раздельные договоры")
+System_Ext(del,"Курьер / ПВЗ и шлюз сообщений","Региональные операторы")
+System_Boundary(ng,"Нигерия | Лагос и резерв в NG") {
+  Container(apiN,"API и модульное ядро NG","Go, Kubernetes","Заказ, каталог, кабинет, согласия")
+  Container(wN,"Воркер NG","Go, Kubernetes","Outbox, PSP, сообщения и логистика")
+  ContainerDb(pgN,"Локальные транзакции NG","PostgreSQL","Данные, заказы, inbox/outbox и аудит")
+}
+System_Boundary(ke,"Кения | Найроби и резерв в KE") {
+  Container(apiK,"API и модульное ядро KE","Go, Kubernetes","Заказ, каталог, кабинет, согласия")
+  Container(wK,"Воркер KE","Go, Kubernetes","Outbox, PSP, сообщения и логистика")
+  ContainerDb(pgK,"Локальные транзакции KE","PostgreSQL","Данные, заказы, inbox/outbox и аудит")
+}
+System_Boundary(reg,"Общий слой | Южная Африка") {
+  Container(pub,"Публичные материалы","Object storage / CDN","Изображения без ПД, версии приложения")
+  Container(kpi,"Сводка CEO","Отдельный агрегатор","Страна × день, подавление малых групп")
+}
+Rel(buyer,apiN,"Заказ в NG","HTTPS / NG hostname")
+Rel(buyer,apiK,"Заказ в KE","HTTPS / KE hostname")
+Rel(buyer,pub,"Публичные изображения","HTTPS")
+Rel(apiN,pgN,"Записывает заказ и outbox в одной транзакции","TLS")
+Rel(apiK,pgK,"Записывает заказ и outbox в одной транзакции","TLS")
+Rel(wN,pgN,"Читает outbox и пишет inbox / сверку","TLS")
+Rel(wK,pgK,"Читает outbox и пишет inbox / сверку","TLS")
+Rel(wN,psp,"Платёж и подтверждение NG","HTTPS")
+Rel(wK,psp,"Платёж и подтверждение KE","HTTPS")
+Rel(wN,del,"Выполняет доставку / сообщение NG","HTTPS")
+Rel(wK,del,"Выполняет доставку / сообщение KE","HTTPS")
+Rel(wN,kpi,"Передаёт только разрешённый агрегат","HTTPS")
+Rel(wK,kpi,"Передаёт только разрешённый агрегат","HTTPS")
+@enduml
