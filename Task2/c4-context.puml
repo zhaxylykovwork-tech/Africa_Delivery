@@ -1,0 +1,31 @@
+@startuml
+!include <C4/C4_Context>
+skinparam defaultFontName Arial
+LAYOUT_LEFT_RIGHT()
+title Africa Delivery | Контекст пилота
+Person(buyer, "Покупатель", "Android, нестабильная мобильная связь")
+Person(seller, "Продавец", "Передаёт ассортимент, сверяет выплату")
+Person(ops, "Оператор и ПВЗ", "Поддержка, обработка исключений, выдача")
+Person(ceo, "CEO", "Следит за заказами и статусом запуска")
+System(ad, "Africa Delivery", "Каталог, заказ, платёжный статус, выдача, уведомления, отчётность")
+System_Ext(mp, "M-Pesa", "Платежи KE")
+System_Ext(fw, "Flutterwave", "Локальный приём платежей NG")
+System_Ext(ps, "Paystack", "Резервная интеграция после допуска")
+System_Ext(sb, "Sendbox", "Кандидат для доставки NG")
+System_Ext(sendy, "Sendy", "Кандидат из задания, допуск не подтверждён")
+System_Ext(local, "PickupMtaani", "Кандидат на пилот KE")
+System_Ext(wa, "WhatsApp Business API", "Шаблоны транзакционных сообщений")
+System_Ext(sms, "SMS / USSD-шлюз", "SMS в пилоте, USSD в следующей фазе")
+Rel(buyer,ad,"Ищет товар, оформляет и проверяет заказ","HTTPS")
+Rel(seller,ad,"Передаёт SKU, проверяет расчёты","HTTPS / оператор")
+Rel(ops,ad,"Подтверждает выдачу, решает исключения","HTTPS")
+Rel(ceo,ad,"Читает агрегированные показатели","HTTPS")
+Rel(ad,mp,"Создаёт намерение, принимает статус и сверяет","API / callback")
+Rel(ad,fw,"Запрашивает оплату и сверяет settlement","API / webhook")
+Rel(ad,ps,"Проверяет резервный маршрут в sandbox","API")
+Rel(ad,sb,"Передаёт доставку и получает статус","API")
+Rel(ad,sendy,"Оценивает покрытие и жизнеспособность","Due diligence")
+Rel(ad,local,"Передаёт доставку и получает статус","API")
+Rel(ad,wa,"Ставит транзакционное уведомление","HTTPS API")
+Rel(ad,sms,"Отправляет SMS, получает статус","HTTPS API")
+@enduml

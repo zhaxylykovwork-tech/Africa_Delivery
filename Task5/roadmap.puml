@@ -1,0 +1,12 @@
+@startuml
+skinparam defaultFontName Arial
+title Africa Delivery | Четыре контрольные точки
+top to bottom direction
+rectangle "М1 · Тонкий путь\n6 контракторов · $3,2k/мес.\nПоставщики, sandbox и отправка в стор" as m1
+rectangle "М2 · Пилот\n6 контракторов · $3,9k/мес.\nNG + KE, 100 продавцов, 5 000 SKU" as m2
+rectangle "М6 · Укрепление\n6 базовых ролей · $4,9k/мес.\nРепетиция DR, возвраты и допуск ZA" as m6
+rectangle "М12 · Пять стран\n8 ролей при одобрении · $6k/мес.\nКабинет продавца, B2B и Track & Trace" as m12
+m1 --> m2 : оплата, комплаенс и стор
+m2 --> m6 : фактический спрос и инциденты
+m6 --> m12 : ворота страны и бюджета
+@enduml

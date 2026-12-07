@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam defaultFontName Arial
+title Africa Delivery | Сценарии пилота
+actor Покупатель as Buyer
+actor Продавец as Seller
+actor Оператор as Ops
+actor CEO
+actor "Лицензированный PSP" as PSP
+actor "Курьер и ПВЗ" as PUDO
+rectangle "Africa Delivery" {
+  usecase "Выбрать товар" as Find
+  usecase "Создать заказ" as Order
+  usecase "Подтвердить оплату" as Pay
+  usecase "Проверить статус заказа" as Track
+  usecase "Получить подтверждение" as Notify
+  usecase "Передать каталог" as Catalog
+  usecase "Выдать заказ" as Pickup
+  usecase "Сверить заказ и выплату" as Settle
+  usecase "Посмотреть сводку" as Report
+}
+Buyer --> Find
+Buyer --> Order
+Buyer --> Pay
+Buyer --> Track
+Buyer --> Notify
+Seller --> Catalog
+Seller --> Settle
+Ops --> Catalog
+Ops --> Settle
+PSP --> Pay
+PSP --> Settle
+PUDO --> Pickup
+CEO --> Report
+Notify ..> Pay : <<extend>> после подтверждения
+@enduml
